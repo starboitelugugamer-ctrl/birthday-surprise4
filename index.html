@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Birthday Surprise 💜</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+body{
+    margin:0;
+    text-align:center;
+    font-family:'Segoe UI',Arial;
+    background:radial-gradient(circle,#12001a,#000);
+    height:100vh;
+    overflow:hidden;
+    color:white;
+}
+
+/* TITLE */
+h1{
+    margin-top:5vh;
+    font-size:6vw;
+    text-shadow:0 0 5vw #ff66ff;
+}
+
+/* BUTTON */
+button{
+    margin-top:3vh;
+    font-size:5vw;
+    padding:3vw 7vw;
+    border:none;
+    border-radius:10vw;
+    background:#ff2f92;
+    color:white;
+    cursor:pointer;
+    box-shadow:0 0 2vw #ff2f92;
+}
+.hidden{display:none}
+
+/* MESSAGE */
+#message{
+    font-size:5vw;
+    margin-top:3vh;
+    min-height:5vh;
+}
+
+/* ENVELOPE */
+.envelope{
+    width:60vw;
+    height:35vw;
+    background:#ff4d6d;
+    margin:5vh auto;
+    border-radius:3vw;
+    position:relative;
+    display:none;
+    cursor:pointer;
+    box-shadow:0 0 5vw #ff4d6d;
+}
+.open-text{
+    position:absolute;
+    bottom:2vw;
+    width:100%;
+    font-size:3vw;
+    font-weight:bold;
+    color:white;
+}
+
+/* LETTER */
+.letter{
+    position:absolute;
+    top:5%;
+    left:5%;
+    width:90%;
+    height:0;
+    background:white;
+    color:#333;
+    border-radius:3vw;
+    padding:3vw;
+    overflow:hidden;
+    transition:1s;
+}
+.envelope.open .letter{
+    height:60vw;
+    top:-30vw;
+}
+
+/* BALLOONS CONTAINER */
+#balloons{
+    position:fixed;
+    width:100%;
+    display:flex;
+    justify-content:center;
+    gap:15vw;
+}
+
+/* HEART BALLOON */
+.balloon{
+    width:20vw;
+    height:18vw;
+    position:absolute;
+    bottom:-30vw;
+    cursor:pointer;
+    pointer-events:none;
+    animation:flyUp 4s ease-out forwards, drift 4s ease-in-out infinite alternate, glow 1.5s infinite alternate;
+}
+
+/* HEART SHAPE */
+.balloon::before,
+.balloon::after{
+    content:"";
+    position:absolute;
+    width:20vw;
+    height:18vw;
+    background:inherit;
+    border-radius:50%;
+}
+.balloon::before{top:-10vw;left:0;}
+.balloon::after{left:10vw;top:0;}
+
+/* BALLOON TEXT */
+.text{
+    position:absolute;
+    top:35%;
+    left:50%;
+    transform:translate(-50%,-50%) rotate(45deg);
+    font-size:5vw;
+    font-weight:bold;
+    color:white;
+    text-shadow:0 0 2vw #000;
+    pointer-events:none;
+    z-index:5;
+}
+
+/* THREAD */
+.thread{
+    position:absolute;
+    top:18vw;
+    left:50%;
+    width:0.5vw;
+    height:15vw;
+    background:white;
+    transform:translateX(-50%);
+    z-index:1;
+}
+
+/* COLORS */
+.i{background:#ff1aff; box-shadow:0 0 5vw #ff1aff;}
+.love{background:#00eaff; box-shadow:0 0 5vw #00eaff;}
+.you{background:#ff3b3b; box-shadow:0 0 5vw #ff3b3b;}
+
+/* ANIMATIONS */
+@keyframes flyUp{
+    from{bottom:-30vw;}
+    to{bottom:40vh;}
+}
+@keyframes drift{
+    0%{transform:translateX(0);}
+    50%{transform:translateX(3vw);}
+    100%{transform:translateX(0);}
+}
+@keyframes glow{
+    to{filter:brightness(1.5);}
+}
+.pop{
+    animation:pop .4s forwards;
+}
+@keyframes pop{
+    to{transform:scale(2) rotate(-45deg);opacity:0;}
+}
+
+/* FINAL TEXT */
+#finalLove{
+    font-size:10vw;
+    font-weight:bold;
+    color:#b44cff;
+    text-shadow:0 0 3vw #b44cff,0 0 6vw #d38bff;
+    display:none;
+    position:fixed;
+    bottom:-20vh;
+    left:50%;
+    transform:translateX(-50%);
+    animation:flyText 6s ease-out forwards;
+}
+@keyframes flyText{
+    from{transform:translate(-50%,0);}
+    to{transform:translate(-50%,-60vh);}
+}
+
+/* HEARTS */
+.heart{
+    position:absolute;
+    font-size:5vw;
+    animation:explode 1.4s forwards;
+}
+@keyframes explode{
+    to{
+        transform:translate(var(--x),var(--y)) scale(0);
+        opacity:0;
+    }
+}
+</style>
+</head>
+<body>
+
+<h1>🎉 Happy Birthday 🎉</h1>
+<button id="btn" onclick="nextMessage()">Click Me 💖</button>
+<div id="message"></div>
+
+<div class="envelope" id="envelope">
+    <div class="open-text">Open my heart ❤️</div>
+    <div class="letter"><div id="letterText"></div></div>
+</div>
+
+<div id="balloons"></div>
+<div id="finalLove">I LOVE YOU 💜</div>
+
+<script>
+const messages=[
+"🎂 Happy Birthday Bangaram!",
+"You make everything brighter ✨",
+"This is something special 💌",
+"One last thing..."
+];
+let index=0,popped=0;
+let balloonsReady=false;
+
+const letterText=
+"Dear Bangaram ❤️\n\n"+
+"You came into my life like magic ✨\n"+
+"I miss you more than words 💖\n\n"+
+"Forever yours 💕";
+
+function typeText(text,el,i=0){
+    if(i<text.length){
+        el.innerHTML+=text.charAt(i);
+        setTimeout(()=>typeText(text,el,i+1),40);
+    }
+}
+
+function nextMessage(){
+    const msg=document.getElementById("message");
+    msg.innerHTML="";
+    typeText(messages[index],msg);
+    document.getElementById("btn").classList.add("hidden");
+
+    if(index===messages.length-1){
+        setTimeout(()=>openEnvelope(),2000);
+    }else{
+        setTimeout(()=>document.getElementById("btn").classList.remove("hidden"),2000);
+    }
+    index++;
+}
+
+// OPEN LETTER AND CLOSE AUTOMATICALLY
+function openEnvelope(){
+    const env=document.getElementById("envelope");
+    env.style.display="block";
+    env.classList.add("open");
+
+    const lt=document.getElementById("letterText");
+    lt.innerHTML="";
+    typeText(letterText,lt);
+
+    setTimeout(()=>env.classList.remove("open"),4500); // CLOSE after 4.5s
+    setTimeout(showBalloons,5000); // show balloons after closing
+}
+
+// CREATE BALLOONS
+function showBalloons(){
+    createBalloon("I","i", -30, 0);
+    createBalloon("LOVE","love", -30, 15);
+    createBalloon("YOU","you", -30, 30);
+
+    // enable popping after animation (4s flyUp)
+    setTimeout(()=>enableBalloonPopping(),4000);
+}
+
+// ENABLE BALLOON POPPING AND SHOW TEXT
+function enableBalloonPopping(){
+    const balloons=document.querySelectorAll(".balloon");
+    balloons.forEach(b=>b.style.pointerEvents="auto"); // allow clicking
+    document.getElementById("finalLove").style.display="block"; // show text
+}
+
+function createBalloon(text,cls, startBottom, leftGap){
+    const b=document.createElement("div");
+    b.className="balloon "+cls;
+    b.style.left=`calc(50% + ${leftGap}vw)`; 
+    b.style.bottom=startBottom+"vw";
+
+    const th=document.createElement("div");
+    th.className="thread";
+
+    const t=document.createElement("div");
+    t.className="text";
+    t.innerHTML=text;
+
+    b.appendChild(th);
+    b.appendChild(t);
+
+    b.onclick=()=>{
+        if(!balloonsReady) return;
+        b.classList.add("pop");
+        hearts();
+        popped++;
+        setTimeout(()=>b.remove(),400);
+    };
+
+    document.getElementById("balloons").appendChild(b);
+}
+
+// HEARTS WHEN POPPED
+function hearts(){
+    for(let i=0;i<24;i++){
+        const h=document.createElement("div");
+        h.className="heart";
+        h.innerHTML="💜";
+        h.style.left="50%";
+        h.style.top="50%";
+        h.style.setProperty("--x",(Math.random()-0.5)*40+"vw");
+        h.style.setProperty("--y",(Math.random()-0.5)*60+"vh");
+        document.body.appendChild(h);
+        setTimeout(()=>h.remove(),1400);
+    }
+}
+
+// SET FLAG AFTER TEXT SHOWN TO ENABLE POPPING
+setTimeout(()=>{balloonsReady=true;},9000);
+
+</script>
+
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
